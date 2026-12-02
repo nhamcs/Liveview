@@ -65,3 +65,7 @@ config :phoenix_live_view,
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+config :todo_app, TodoApp.Repo,
+  database: Path.expand("../todo_app_dev.db", __DIR__),
+  pool_size: 5
