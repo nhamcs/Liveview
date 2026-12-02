@@ -1,0 +1,14 @@
+/_build/
+/cover/
+/deps/
+/doc/
+/.fetch
+erl_crash.dump
+*.ez
+*.beam
+*.db
+*.db-shm
+*.db-wal
+/priv/static/assets/
+/assets/node_modules/
+.DS_Store
