@@ -31,27 +31,75 @@ defmodule TodoAppWeb.TodoLive do
     end
   end
 
+  @impl true
+  def handle_event("toggle_complete", %{"id" => id}, socket) do
+    task = Todos.get_task!(id)
+    {:ok, _updated} = Todos.toggle_task(task)
+    {:noreply, assign(socket, tasks: Todos.list_tasks())}
+  end
+
+  @impl true
+  def handle_event("delete", %{"id" => id}, socket) do
+    task = Todos.get_task!(id)
+    {:ok, _deleted} = Todos.delete_task(task)
+    {:noreply, assign(socket, tasks: Todos.list_tasks())}
+  end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="max-w-xl mx-auto mt-10 p-6">
-      <h1 class="text-2xl font-bold mb-4">Minhas Tarefas (SQLite + Ecto)</h1>
+    <div class="min-h-screen bg-base-200 py-10 px-4">
+      <div class="card max-w-xl mx-auto bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h1 class="card-title text-2xl justify-center mb-4">📝 Todo List - Elixir LiveView</h1>
 
-      <.form for={@form} phx-change="validate" phx-submit="save" class="flex gap-2 mb-6">
-        <div class="flex-1">
-          <.input field={@form[:title]} type="text" placeholder="Digite uma tarefa..." />
+          <.form for={@form} phx-change="validate" phx-submit="save" class="flex gap-2 mb-6">
+            <div class="flex-1">
+              <.input
+                field={@form[:title]}
+                type="text"
+                placeholder="O que precisa ser feito?"
+                class="input input-bordered w-full"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary mt-2">
+              Adicionar
+            </button>
+          </.form>
+
+          <div :if={@tasks == []} class="text-center text-base-content/60 py-6">
+            Nenhuma tarefa cadastrada ainda.
+          </div>
+
+          <ul class="space-y-3">
+            <li
+              :for={task <- @tasks}
+              class="flex items-center justify-between p-3 rounded-lg bg-base-200"
+            >
+              <div class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={task.completed}
+                  phx-click="toggle_complete"
+                  phx-value-id={task.id}
+                  class="checkbox checkbox-primary"
+                />
+                <span class={if task.completed, do: "line-through opacity-50", else: "font-medium"}>
+                  <%= task.title %>
+                </span>
+              </div>
+
+              <button
+                phx-click="delete"
+                phx-value-id={task.id}
+                class="btn btn-error btn-xs text-white"
+              >
+                Excluir
+              </button>
+            </li>
+          </ul>
         </div>
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded h-10 mt-2">
-          Adicionar
-        </button>
-      </.form>
-
-      <ul class="space-y-2">
-        <li :for={task <- @tasks} class="p-3 border rounded flex justify-between">
-          <span><%= task.title %></span>
-        </li>
-      </ul>
+      </div>
     </div>
     """
   end

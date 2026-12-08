@@ -16,4 +16,16 @@ defmodule TodoApp.Todos do
   def change_task(%Task{} = task, attrs \\ %{}) do
     Task.changeset(task, attrs)
   end
+
+  def get_task!(id), do: Repo.get!(Task, id)
+
+  def toggle_task(%Task{} = task) do
+    task
+    |> Task.changeset(%{completed: !task.completed})
+    |> Repo.update()
+  end
+
+  def delete_task(%Task{} = task) do
+    Repo.delete(task)
+  end
 end
